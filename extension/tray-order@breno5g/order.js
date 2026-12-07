@@ -39,3 +39,8 @@ export function move(apps, id, index) {
         out.splice(index, 0, app);
     return out;
 }
+
+/** A readable name from a panel role: "PamacUpdateIndicator" → "Pamac Update Indicator", "/a/b/drive-menu" → "drive menu". */
+export function roleName(role) {
+    return role.split('/').pop().replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_]+/g, ' ').trim() || role;
+}

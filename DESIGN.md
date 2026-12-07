@@ -15,8 +15,9 @@ Version 1:
   by dragging or with Move up / Move down.
 - Apps are remembered after they close, so an app keeps its place the next
   time it starts. New apps go to the end. Forget removes an app from the list.
-- Only the icons the AppIndicator extension shows (one icon per app). Other
-  panel indicators (Caffeine, GSConnect, the system menu) stay where they are.
+- App tray icons (through the AppIndicator extension, one per app) and other
+  extensions' top-bar indicators (Focus Timer, Pamac, Removable Drives).
+  GNOME's own items (Activities, clock, system menu) stay where they are.
 
 ## Audience and voice
 
@@ -95,8 +96,20 @@ system.
   `application-x-executable` icon — found in the self-check: the symbolic one
   looked like a white block among colour icons.
 
+- 2026-12-07 — Other extensions' indicators are ordered too, alongside app
+  icons — the author's report: Focus Timer showed in the top bar but not in
+  the list. GNOME's own items come from `Main.sessionMode.panel` and stay put.
+  Extensions are named by their metadata when the role is their UUID, else
+  their button's accessible name, else the role split into words
+  ("Pamac Update Indicator"); their icon is the puzzle piece GNOME uses for
+  extensions.
+- 2026-12-07 — Apps are matched by `StartupWMClass` too: Telegram's tray
+  title is its window class, "TelegramDesktop".
+
 ## Open questions
 
 - Drag and drop and the ⋮ menu aren't covered by the headless screenshots;
   try them once after logging in.
+- A hidden indicator (Pamac with no updates, Removable Drives with no drive)
+  is listed without "Not running", though nothing shows in the top bar.
 - Publish on extensions.gnome.org?

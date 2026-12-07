@@ -7,17 +7,18 @@ Open the extension's settings and drag an app up or down, or use its ⋮ menu.
 The top bar follows right away. The list reads left to right, as in the top bar.
 
 - Works with any app whose tray icon the AppIndicator extension shows, new
-  (StatusNotifierItem) or old (X11).
+  (StatusNotifierItem) or old (X11), and with other extensions' top-bar
+  indicators (Focus Timer, Pamac updates, Removable Drives…).
 - Apps are remembered after they quit, so an app gets its place back when it
   starts again. New apps go to the end. **Forget** removes an app that isn't
   running.
-- Other top-bar indicators (Caffeine, GSConnect, the system menu) stay where
-  they are.
+- GNOME's own items (Activities, the clock, the system menu) stay where they
+  are.
 
 ## Requirements
 
 - GNOME Shell 51
-- The [AppIndicator and KStatusNotifierItem Support](https://extensions.gnome.org/extension/615/)
+- For app tray icons: the [AppIndicator and KStatusNotifierItem Support](https://extensions.gnome.org/extension/615/)
   extension, turned on. Tray Icons: Reloaded groups old X11 icons in a single
   button of its own, which this extension can't reorder.
 

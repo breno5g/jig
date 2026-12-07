@@ -30,7 +30,7 @@ export default class TrayOrderPreferences extends ExtensionPreferences {
 
         const group = new Adw.PreferencesGroup({
             title: 'Tray Icons',
-            description: 'Left to right, as in the top bar. Drag an app to move it.',
+            description: 'Left to right, as in the top bar. Drag a row to move it.',
         });
         const list = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.NONE, css_classes: ['boxed-list']});
         group.add(list);
@@ -40,7 +40,7 @@ export default class TrayOrderPreferences extends ExtensionPreferences {
         empty.add(new Adw.StatusPage({
             icon_name: 'preferences-desktop-apps-symbolic',
             title: 'No Tray Icons Yet',
-            description: 'Apps show up here once their icon appears in the top bar.',
+            description: 'Apps and extensions show up here once their icon appears in the top bar.',
             css_classes: ['compact'],
         }));
         page.add(empty);

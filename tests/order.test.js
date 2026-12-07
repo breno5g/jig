@@ -1,5 +1,5 @@
 // Run with: gjs -m tests/order.test.js
-import {arrange, move, remember} from '../extension/tray-order@breno5g/order.js';
+import {arrange, move, remember, roleName} from '../extension/tray-order@breno5g/order.js';
 
 const eq = (actual, expected, what) => {
     if (JSON.stringify(actual) !== JSON.stringify(expected))
@@ -26,5 +26,9 @@ eq(move(apps, 'a', 2).map(([id]) => id), ['b', 'c', 'a'], 'drop on the last row'
 eq(move(apps, 'c', 0).map(([id]) => id), ['c', 'a', 'b'], 'drop on the first row');
 eq(move(apps, 'b', 0).map(([id]) => id), ['b', 'a', 'c'], 'move up');
 eq(move(apps, 'zzz', 0), apps, 'unknown id changes nothing');
+
+eq(roleName('PamacUpdateIndicator'), 'Pamac Update Indicator', 'camel case role');
+eq(roleName('/org/gnome/Shell/Extensions/GSConnect/Device/drive-menu'), 'drive menu', 'path and dashes');
+eq(roleName('/'), '/', 'nothing readable left');
 
 print('order.test.js: all passed');

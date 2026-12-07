@@ -2,7 +2,7 @@ import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
-import {arrange, remember} from './order.js';
+import {arrange, remember, roleName} from './order.js';
 
 /** The AppIndicator extension adds every tray icon to the panel under this prefix. */
 const TRAY_PREFIX = 'appindicator-';
@@ -18,10 +18,21 @@ function trayApp(button) {
     // Chromium and Electron apps (Discord) name their item "<app>_status_icon_<n>" and leave the title empty.
     const label = sni?.title || id.replace(/_status_icon_\d+$/, '');
     const appSystem = Shell.AppSystem.get_default();
-    // shortcut: the app's name and icon come from a search on its label; ask Shell.WindowTracker by PID if guesses go wrong.
+    // Labels are often the window class ("TelegramDesktop"); otherwise search for the app.
+    // shortcut: the app's name and icon are guessed from its label; ask Shell.WindowTracker by PID if guesses go wrong.
     const hit = Shell.AppSystem.search(label)[0]?.[0];
-    const app = (!sni && appSystem.lookup_desktop_wmclass(id)) || (hit && appSystem.lookup_app(hit));
+    const app = appSystem.lookup_startup_wmclass(label) || appSystem.lookup_desktop_wmclass(label) ||
+        (hit && appSystem.lookup_app(hit));
     return {id, name: app?.get_name() || label, icon: app?.get_icon()?.to_string() ?? ''};
+}
+
+/** What a top-bar item is: AppIndicator icons by app, other extensions' indicators by their role. */
+function panelItem(role, button) {
+    if (role.startsWith(TRAY_PREFIX))
+        return trayApp(button);
+    // Many extensions use their UUID as the role (Focus Timer); others name their button.
+    const name = Main.extensionManager.lookup(role)?.metadata.name || button.accessible_name || roleName(role);
+    return {id: role, name, icon: 'application-x-addon'};
 }
 
 export default class TrayOrderExtension extends Extension {
@@ -67,11 +78,13 @@ export default class TrayOrderExtension extends Extension {
     }
 
     _sync() {
+        // GNOME's own items (Activities, clock, system menu…) keep their places.
+        const core = new Set(Object.values(Main.sessionMode.panel).flat());
         const seen = new Map();
         for (const [role, button] of Object.entries(Main.panel.statusArea)) {
-            const app = role.startsWith(TRAY_PREFIX) && button ? trayApp(button) : null;
-            if (app)
-                seen.set(button.container, app);
+            const item = button && !core.has(role) ? panelItem(role, button) : null;
+            if (item)
+                seen.set(button.container, item);
         }
 
         const known = this._settings.get_value('apps').deepUnpack();
