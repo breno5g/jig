@@ -89,6 +89,8 @@ system.
   would come straight back at the end. A toast offers Undo.
 - 2026-12-07 — The drag handle is leftmost, then the app icon — found in the
   self-check, as in Settings › Search.
+- 2026-12-07 — Public on GitHub under MIT (github.com/breno5g/tray-order),
+  like Corneta — the author's request.
 - 2026-12-07 — Apps without a desktop file get the full-colour
   `application-x-executable` icon — found in the self-check: the symbolic one
   looked like a white block among colour icons.
@@ -97,4 +99,4 @@ system.
 
 - Drag and drop and the ⋮ menu aren't covered by the headless screenshots;
   try them once after logging in.
-- Publish on GitHub / extensions.gnome.org, like Corneta?
+- Publish on extensions.gnome.org?
