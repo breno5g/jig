@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.tray-order" path="/org/gnome/shell/extensions/tray-order/">
+    <key name="apps" type="a(sss)">
+      <default>[]</default>
+      <summary>Tray apps, left to right</summary>
+      <description>Every tray app seen so far, as (id, name, icon), in the order the top bar shows them. The id is the StatusNotifierItem Id, or the window class of an old X11 tray icon.</description>
+    </key>
+    <key name="running" type="as">
+      <default>[]</default>
+      <summary>Tray apps in the top bar now</summary>
+      <description>Ids of the tray icons the top bar shows right now. Written by the extension, read by the preferences window.</description>
+    </key>
+  </schema>
+</schemalist>
