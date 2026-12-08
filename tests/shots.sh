@@ -28,4 +28,8 @@ if [ "$(gsettings get org.gnome.shell enabled-extensions)" != "$real_enabled" ];
     echo "The test changed the real session's enabled extensions! Was: $real_enabled" >&2
     exit 2
 fi
+if grep -q 'JS ERROR' "$root/tests/shots/shell.log"; then
+    echo "JS errors in tests/shots/shell.log, even if every check passed" >&2
+    exit 1
+fi
 grep -q 'SHOTS all checks passed' "$root/tests/shots/shell.log"
