@@ -12,9 +12,11 @@ const iface = `<node><interface name="org.kde.StatusNotifierItem">
   <property name="IconName" type="s" access="read"/>
   <property name="Menu" type="o" access="read"/>
   <property name="ItemIsMenu" type="b" access="read"/>
+  <method name="Activate"><arg name="x" type="i" direction="in"/><arg name="y" type="i" direction="in"/></method>
 </interface></node>`;
 const item = Gio.DBusExportedObject.wrapJSObject(iface,
-    {Id, Title, IconName, Category: 'ApplicationStatus', Status: 'Active', Menu: '/Menu', ItemIsMenu: false});
+    {Id, Title, IconName, Category: 'ApplicationStatus', Status: 'Active', Menu: '/Menu', ItemIsMenu: false,
+    Activate: () => console.log('FAKE-SNI activated', Id)});
 item.export(Gio.DBus.session, '/StatusNotifierItem');
 
 // The watcher (AppIndicator) may not be up yet.

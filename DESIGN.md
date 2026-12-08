@@ -146,13 +146,15 @@ system.
 - 2026-12-08 — Renamed Tray Order → Jig, as part of the Graticule app family
   (see ~/Development/projects/design-system/DESIGN.md). UUID `jig@breno5g`,
   schema `org.gnome.shell.extensions.jig`.
+- 2026-12-08 — A click on a hidden icon that opens no menu (a double click
+  that opens the app, an icon without a menu) folds the drawer too, checked a
+  double-click time after the release, since AppIndicator holds a single
+  click's menu back that long.
 
 ## Open questions
 
 - Drag and drop and the ⋮ menu (now with Move to…) aren't covered by the
   headless screenshots; try them once after logging in.
-- Double-clicking a hidden AppIndicator icon opens the app without a menu,
-  so the drawer stays open until the arrow is clicked. Fold on that too?
 - A hidden indicator (Pamac with no updates, Removable Drives with no drive)
   is listed without "Not running", though nothing shows in the top bar.
 - Publish on extensions.gnome.org?

@@ -141,11 +141,11 @@ export default class JigExtension extends Extension {
 
     _stop() {
         this._stopped = true;
-        for (const source of [this._idle, this._fold]) {
+        for (const source of [this._idle, this._fold, this._click]) {
             if (source)
                 GLib.source_remove(source);
         }
-        this._idle = this._fold = null;
+        this._idle = this._fold = this._click = null;
     }
 
     _setOpen(open) {
@@ -177,6 +177,24 @@ export default class JigExtension extends Extension {
             if (!open && this._drawer.contains(button))
                 this._foldLater();
         }, this);
+        // Activating a hidden app (a double click opens its window) opens no menu, so nothing above folds the drawer.
+        button.connectObject('button-release-event', () => {
+            if (this._drawer.contains(button))
+                this._foldAfterClick();
+            return Clutter.EVENT_PROPAGATE;
+        }, this);
+    }
+
+    _foldAfterClick() {
+        if (this._stopped)
+            return;
+        // AppIndicator holds a single click's menu back for a double-click time: check once it would be open.
+        const wait = global.stage.context.get_settings().double_click_time + 100;
+        this._click ??= GLib.timeout_add(GLib.PRIORITY_DEFAULT, wait, () => {
+            this._click = null;
+            this._foldLater();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     _foldLater() {

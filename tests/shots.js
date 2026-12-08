@@ -112,6 +112,15 @@ async function click(actor) {
     pointer.notify_button(now(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
     await sleep(300);
 }
+async function doubleClick(actor) {
+    await hover(actor);
+    for (let i = 0; i < 2; i++) {
+        pointer.notify_button(now(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+        await sleep(50);
+        pointer.notify_button(now(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+        await sleep(80);
+    }
+}
 async function press(keyval) {
     keyboard.notify_keyval(now(), keyval, Clutter.KeyState.PRESSED);
     await sleep(80);
@@ -273,6 +282,14 @@ async function main() {
     await press(Clutter.KEY_Escape);
     await until(() => !tray._drawer.visible);
     check('closing a hidden icon\'s menu folds the drawer', [notes.menu.isOpen, tray._drawer.visible], [false, false]);
+    await pointerAway();
+
+    // A double click activates a hidden app (opens its window) without a menu: the drawer folds too.
+    await click(tray._arrow);
+    await until(() => tray._drawer.visible);
+    await doubleClick(button('steam'));
+    await until(() => !tray._drawer.visible);
+    check('a double click on a hidden app folds the drawer', tray._drawer.visible, false);
     await pointerAway();
 
     // Hidden items that hide themselves (Pamac with no updates) don't count.
