@@ -44,12 +44,15 @@ function panelItem(role, button) {
 class Arrow extends PanelMenu.Button {
     static {
         GObject.registerClass(this);
-        for (const key of [Clutter.KEY_Return, Clutter.KEY_space]) {
-            this.get_binding_pool().install_closure('toggle', key, Clutter.RELEASE_MASK, arrow => {
-                arrow._onToggle();
-                return Clutter.EVENT_STOP;
-            });
-        }
+    }
+
+    // Not the class binding pool GNOME 51 uses: older Shells (Debian's) have no get_binding_pool().
+    vfunc_key_release_event(event) {
+        const key = event.get_key_symbol();
+        if (key !== Clutter.KEY_Return && key !== Clutter.KEY_space)
+            return super.vfunc_key_release_event(event);
+        this._onToggle();
+        return Clutter.EVENT_STOP;
     }
 
     _init(onToggle) {
