@@ -31,6 +31,8 @@ function appIcon(icon) {
 
 export default class JigPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
+        // Loose icons in the extension's icons/ folder, so "jig-symbolic" resolves (and recolours) like a theme icon.
+        Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).add_search_path(`${this.path}/icons`);
         const settings = this.getSettings();
         const page = new Adw.PreferencesPage();
         window.add(page);
@@ -62,7 +64,7 @@ export default class JigPreferences extends ExtensionPreferences {
 
         const empty = new Adw.PreferencesGroup();
         empty.add(new Adw.StatusPage({
-            icon_name: 'preferences-desktop-apps-symbolic',
+            icon_name: 'jig-symbolic',
             title: 'No Tray Icons Yet',
             description: 'Apps and extensions show up here once their icon appears in the top bar.',
             css_classes: ['compact'],

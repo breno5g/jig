@@ -1,3 +1,5 @@
+<img src="docs/icon.svg" width="96" alt="">
+
 # Jig
 
 Keeps the tray icons in GNOME's top bar (Discord, Steam, Syncthing…) in the
