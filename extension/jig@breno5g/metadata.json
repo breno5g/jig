@@ -3,6 +3,7 @@
   "name": "Jig",
   "description": "Puts tray icons in the top bar (from the AppIndicator extension) in the order and on the side you set, and hides the ones you choose behind an arrow",
   "shell-version": [
+    "48",
     "51"
   ],
   "settings-schema": "org.gnome.shell.extensions.jig",

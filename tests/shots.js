@@ -15,7 +15,9 @@ const {ACTIVE} = ExtensionState;
 const ROOT = GLib.getenv('JIG_ROOT');
 const OUT = `${ROOT}/tests/shots`;
 const UUID = 'jig@breno5g';
-const APPINDICATOR = 'appindicatorsupport@rgcjonas.gmail.com';
+// Upstream's UUID, or Debian's and Ubuntu's.
+const APPINDICATOR = ['appindicatorsupport@rgcjonas.gmail.com', 'ubuntu-appindicators@ubuntu.com']
+    .find(uuid => GLib.file_test(`/usr/share/gnome-shell/extensions/${uuid}`, GLib.FileTest.IS_DIR));
 
 const say = (...a) => console.log('SHOTS', ...a);
 const sleep = ms => new Promise(r => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {

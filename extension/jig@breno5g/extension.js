@@ -40,13 +40,23 @@ function panelItem(role, button) {
     return {id: role, name, icon: 'application-x-addon'};
 }
 
-/** The top-bar button that shows and hides the hidden icons, built like GNOME's Activities button. */
+/**
+ * The top-bar button that shows and hides the hidden icons, built like GNOME 48's Activities button:
+ * GNOME 48 has neither the class binding pool nor the click gesture that GNOME 51's uses.
+ */
 class Arrow extends PanelMenu.Button {
     static {
         GObject.registerClass(this);
     }
 
-    // Not the class binding pool GNOME 51 uses: older Shells (Debian's) have no get_binding_pool().
+    vfunc_event(event) {
+        const type = event.type();
+        if (type === Clutter.EventType.BUTTON_RELEASE || type === Clutter.EventType.TOUCH_END)
+            this._onToggle();
+        // Not super: GNOME 51's PanelMenu.Button has no vfunc_event.
+        return Clutter.EVENT_PROPAGATE;
+    }
+
     vfunc_key_release_event(event) {
         const key = event.get_key_symbol();
         if (key !== Clutter.KEY_Return && key !== Clutter.KEY_space)
@@ -61,9 +71,6 @@ class Arrow extends PanelMenu.Button {
         this.accessible_role = Atk.Role.TOGGLE_BUTTON;
         this._icon = new St.Icon({style_class: 'system-status-icon'});
         this.add_child(this._icon);
-        const click = new Clutter.ClickGesture();
-        click.connect('recognize', () => this._onToggle());
-        this.add_action(click);
     }
 
     setOpen(open) {

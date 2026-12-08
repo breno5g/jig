@@ -50,8 +50,9 @@ Known gaps:
 
 ## Try it
 
-1. GNOME Shell 51, with the [AppIndicator and KStatusNotifierItem Support](https://extensions.gnome.org/extension/615/)
-   extension turned on for app tray icons. Other extensions' indicators work without it.
+1. GNOME Shell 48 or 51, with the [AppIndicator and KStatusNotifierItem Support](https://extensions.gnome.org/extension/615/)
+   extension (Debian and Ubuntu package it as Ubuntu AppIndicators) turned on for app tray icons. Other extensions'
+   indicators work without it.
 2. Install and log out and back in (GNOME on Wayland only loads extension code at login):
    ```sh
    git clone https://github.com/breno5g/jig && cd jig && ./install.sh

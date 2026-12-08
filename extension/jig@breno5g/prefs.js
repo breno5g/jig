@@ -7,7 +7,8 @@ import Gtk from 'gi://Gtk';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 import {dropOn, move, split} from './order.js';
 
-const APPINDICATOR = 'appindicatorsupport@rgcjonas.gmail.com';
+// Debian and Ubuntu package AppIndicator under Ubuntu's UUID.
+const APPINDICATORS = ['appindicatorsupport@rgcjonas.gmail.com', 'ubuntu-appindicators@ubuntu.com'];
 const APPINDICATOR_PAGE = 'https://extensions.gnome.org/extension/615/';
 const ACTIVE = 1; // ExtensionState.ACTIVE
 const DESCRIPTION = 'Each section reads left to right, as in the top bar. Drag an app to move it, within a section or to another one.';
@@ -204,24 +205,26 @@ export default class JigPreferences extends ExtensionPreferences {
         const shell = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SESSION,
             Gio.DBusProxyFlags.DO_NOT_LOAD_PROPERTIES | Gio.DBusProxyFlags.DO_NOT_AUTO_START, null,
             'org.gnome.Shell', '/org/gnome/Shell', 'org.gnome.Shell.Extensions', null);
-        let installed = true;
-        const checkAppIndicator = () => shell.call('GetExtensionInfo', new GLib.Variant('(s)', [APPINDICATOR]),
+        // The installed AppIndicator's UUID, or null.
+        let installed = null;
+        const checkAppIndicator = () => shell.call('ListExtensions', null,
             Gio.DBusCallFlags.NONE, -1, null, (proxy, result) => {
                 try {
-                    const [info] = proxy.call_finish(result).recursiveUnpack();
-                    installed = 'state' in info;
+                    const [all] = proxy.call_finish(result).recursiveUnpack();
+                    const found = APPINDICATORS.map(uuid => all[uuid]).filter(Boolean);
+                    installed = found[0]?.uuid ?? null;
                     banner.title = installed
                         ? 'Tray icons need the AppIndicator extension, which is off'
                         : 'Tray icons need the AppIndicator extension, which isn’t installed';
                     banner.button_label = installed ? 'Turn On' : 'Get It';
-                    banner.revealed = info.state !== ACTIVE;
+                    banner.revealed = !found.some(info => info.state === ACTIVE);
                 } catch (e) {
                     console.error(`Jig: couldn't check the AppIndicator extension: ${e.message}`);
                 }
             });
         banner.connect('button-clicked', () => {
             if (installed) {
-                shell.call('EnableExtension', new GLib.Variant('(s)', [APPINDICATOR]),
+                shell.call('EnableExtension', new GLib.Variant('(s)', [installed]),
                     Gio.DBusCallFlags.NONE, -1, null, (proxy, result) => {
                         try {
                             proxy.call_finish(result);
@@ -237,7 +240,7 @@ export default class JigPreferences extends ExtensionPreferences {
         const signals = [
             ...['apps', 'places', 'running'].map(key => [settings, settings.connect(`changed::${key}`, queueRebuild)]),
             [shell, shell.connect('g-signal', (_proxy, _sender, signal, params) => {
-                if (signal === 'ExtensionStateChanged' && params.deepUnpack()[0] === APPINDICATOR)
+                if (signal === 'ExtensionStateChanged' && APPINDICATORS.includes(params.deepUnpack()[0]))
                     checkAppIndicator();
             })],
         ];
