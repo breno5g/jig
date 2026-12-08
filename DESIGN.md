@@ -1,4 +1,4 @@
-# DESIGN.md · Tray Order
+# DESIGN.md · Jig
 
 > If this file and the code disagree, the code wins until the person decides. Note the conflict under Open questions.
 
@@ -143,6 +143,9 @@ system.
 - 2026-12-07 — AppIndicator shows an icon ~50 ms before it knows the app
   (found by the headless frame check): such icons wait in the folded drawer,
   so a hidden app never flashes in the bar at login.
+- 2026-12-08 — Renamed Tray Order → Jig, as part of the Graticule app family
+  (see ~/Development/projects/design-system/DESIGN.md). UUID `jig@breno5g`,
+  schema `org.gnome.shell.extensions.jig`.
 
 ## Open questions
 

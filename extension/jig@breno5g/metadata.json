@@ -1,10 +1,10 @@
 {
-  "uuid": "tray-order@breno5g",
-  "name": "Tray Order",
+  "uuid": "jig@breno5g",
+  "name": "Jig",
   "description": "Puts tray icons in the top bar (from the AppIndicator extension) in the order and on the side you set, and hides the ones you choose behind an arrow",
   "shell-version": [
     "51"
   ],
-  "settings-schema": "org.gnome.shell.extensions.tray-order",
-  "url": "https://github.com/breno5g/tray-order"
+  "settings-schema": "org.gnome.shell.extensions.jig",
+  "url": "https://github.com/breno5g/jig"
 }

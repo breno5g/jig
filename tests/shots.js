@@ -12,9 +12,9 @@ import {ExtensionState, ExtensionType} from 'resource:///org/gnome/shell/misc/ex
 
 const {ACTIVE} = ExtensionState;
 
-const ROOT = GLib.getenv('TRAY_ORDER_ROOT');
+const ROOT = GLib.getenv('JIG_ROOT');
 const OUT = `${ROOT}/tests/shots`;
-const UUID = 'tray-order@breno5g';
+const UUID = 'jig@breno5g';
 const APPINDICATOR = 'appindicatorsupport@rgcjonas.gmail.com';
 
 const say = (...a) => console.log('SHOTS', ...a);
@@ -133,7 +133,7 @@ async function main() {
     await sleep(1500);
     Main.overview.hide();
     const manager = Main.extensionManager;
-    // The Shell already found the installed AppIndicator; Tray Order comes from this repo.
+    // The Shell already found the installed AppIndicator; Jig comes from this repo.
     const load = async (uuid, dir) => {
         if (!manager.lookup(uuid)) {
             await manager.loadExtension(manager.createExtensionObject(uuid, Gio.File.new_for_path(dir),
@@ -147,7 +147,7 @@ async function main() {
         return ext;
     };
 
-    // Tray Order first, like a login where AppIndicator comes up later.
+    // Jig first, like a login where AppIndicator comes up later.
     // Boards show no hover, and no Pamac "Updates Available" banner over the settings window.
     await pointerAway();
     Main.messageTray.bannerBlocked = true;
@@ -289,7 +289,7 @@ async function main() {
     start('SyncThingy');
     await sleep(2500);
 
-    // Turning Tray Order off puts every icon back; turning it on applies the sides again.
+    // Turning Jig off puts every icon back; turning it on applies the sides again.
     const hiddenNow = layout(tray, [...wanted, 'fake-notes']);
     manager.disableExtension(UUID);
     await sleep(800);
@@ -307,7 +307,7 @@ async function main() {
     setPlaces({'fake-timer': 'center'});
     manager.openExtensionPrefs(UUID, '', {});
     await sleep(5000);
-    const prefs = global.get_window_actors().map(a => a.meta_window).find(w => w.title === 'Tray Order');
+    const prefs = global.get_window_actors().map(a => a.meta_window).find(w => w.title === 'Jig');
     prefs?.move_resize_frame(false, 0, Main.panel.height, global.stage.width, global.stage.height - Main.panel.height);
     stop('indicator-solaar');
     await sleep(1500);

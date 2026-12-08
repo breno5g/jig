@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema id="org.gnome.shell.extensions.tray-order" path="/org/gnome/shell/extensions/tray-order/">
+  <schema id="org.gnome.shell.extensions.jig" path="/org/gnome/shell/extensions/jig/">
     <key name="apps" type="a(sss)">
       <default>[]</default>
       <summary>Tray apps, left to right</summary>

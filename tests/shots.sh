@@ -12,18 +12,18 @@ chmod 700 "$tmp" "$tmp/runtime"
 echo "user-db:user" > "$tmp/profile"
 real_enabled=$(gsettings get org.gnome.shell enabled-extensions)
 
-glib-compile-schemas --strict "$root/extension/tray-order@breno5g/schemas"
+glib-compile-schemas --strict "$root/extension/jig@breno5g/schemas"
 mkdir -p "$root/tests/shots"
 rm -f "$root/tests/shots"/*.png
 # The real data dir stays readable (desktop files give apps their names and icons), never written.
 env DCONF_PROFILE="$tmp/profile" XDG_CONFIG_HOME="$tmp/config" XDG_DATA_HOME="$tmp/data" \
     XDG_CACHE_HOME="$tmp/cache" XDG_STATE_HOME="$tmp/state" XDG_RUNTIME_DIR="$tmp/runtime" \
     XDG_DATA_DIRS="$HOME/.local/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" \
-    TRAY_ORDER_ROOT="$root" \
+    JIG_ROOT="$root" \
     timeout 180 dbus-run-session -- gnome-shell --headless --no-x11 --virtual-monitor 1100x1000 \
     --automation-script="$root/tests/shots.js" > "$root/tests/shots/shell.log" 2>&1 || true
 
-grep -E 'SHOTS|JS ERROR|Tray Order|tray-order@' "$root/tests/shots/shell.log" || true
+grep -E 'SHOTS|JS ERROR|Jig:|jig@' "$root/tests/shots/shell.log" || true
 if [ "$(gsettings get org.gnome.shell enabled-extensions)" != "$real_enabled" ]; then
     echo "The test changed the real session's enabled extensions! Was: $real_enabled" >&2
     exit 2

@@ -1,4 +1,4 @@
-# Tray Order
+# Jig
 
 Keeps the tray icons in GNOME's top bar (Discord, Steam, Syncthing…) in the
 order and on the side you set, and hides the ones you rarely use behind an
@@ -37,8 +37,8 @@ side it first showed up on, so nothing moves until you move it.
 ## Install
 
 ```sh
-git clone https://github.com/breno5g/tray-order
-cd tray-order
+git clone https://github.com/breno5g/jig
+cd jig
 ./install.sh
 ```
 

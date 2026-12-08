@@ -23,13 +23,13 @@ function appIcon(icon) {
         if (icon)
             return new Gtk.Image({gicon: Gio.Icon.new_for_string(icon), icon_size: Gtk.IconSize.LARGE});
     } catch (e) {
-        console.warn(`Tray Order: bad icon ${icon}: ${e.message}`);
+        console.warn(`Jig: bad icon ${icon}: ${e.message}`);
     }
     // The full-colour fallback sits better among app icons than the symbolic one.
     return new Gtk.Image({icon_name: 'application-x-executable', icon_size: Gtk.IconSize.LARGE});
 }
 
-export default class TrayOrderPreferences extends ExtensionPreferences {
+export default class JigPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
         const page = new Adw.PreferencesPage();
@@ -214,7 +214,7 @@ export default class TrayOrderPreferences extends ExtensionPreferences {
                     banner.button_label = installed ? 'Turn On' : 'Get It';
                     banner.revealed = info.state !== ACTIVE;
                 } catch (e) {
-                    console.error(`Tray Order: couldn't check the AppIndicator extension: ${e.message}`);
+                    console.error(`Jig: couldn't check the AppIndicator extension: ${e.message}`);
                 }
             });
         banner.connect('button-clicked', () => {
@@ -224,7 +224,7 @@ export default class TrayOrderPreferences extends ExtensionPreferences {
                         try {
                             proxy.call_finish(result);
                         } catch (e) {
-                            console.error(`Tray Order: couldn't turn on AppIndicator: ${e.message}`);
+                            console.error(`Jig: couldn't turn on AppIndicator: ${e.message}`);
                         }
                     });
             } else {

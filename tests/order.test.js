@@ -1,5 +1,5 @@
 // Run with: gjs -m tests/order.test.js
-import {dropOn, move, remember, roleName, split} from '../extension/tray-order@breno5g/order.js';
+import {dropOn, move, remember, roleName, split} from '../extension/jig@breno5g/order.js';
 
 const eq = (actual, expected, what) => {
     if (JSON.stringify(actual) !== JSON.stringify(expected))

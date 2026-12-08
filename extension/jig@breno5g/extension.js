@@ -90,7 +90,7 @@ function fill(box, children) {
     });
 }
 
-export default class TrayOrderExtension extends Extension {
+export default class JigExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
         this._boxes = {left: Main.panel._leftBox, center: Main.panel._centerBox, right: Main.panel._rightBox};
