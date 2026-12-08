@@ -6,6 +6,11 @@
       <summary>Tray apps, left to right</summary>
       <description>Every tray app seen so far, as (id, name, icon), in the order the top bar shows them. The id is the StatusNotifierItem Id, or the window class of an old X11 tray icon.</description>
     </key>
+    <key name="places" type="a{ss}">
+      <default>{}</default>
+      <summary>Where each tray app goes</summary>
+      <description>Tray app id → "left", "center" or "right" (a side of the top bar) or "hidden" (behind the arrow). An app gets the side it first showed up on.</description>
+    </key>
     <key name="running" type="as">
       <default>[]</default>
       <summary>Tray apps in the top bar now</summary>

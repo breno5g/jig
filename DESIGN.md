@@ -19,6 +19,16 @@ Version 1:
   extensions' top-bar indicators (Focus Timer, Pamac, Removable Drives).
   GNOME's own items (Activities, clock, system menu) stay where they are.
 
+Version 2 (the top bar was crowded, all on the right):
+
+- Each app goes Left (after Activities), Center (after the clock), Right
+  (before the system menu) or Hidden. The preferences page has one section
+  per place; drag within or between them, or ⋮ › Move to….
+- Hidden apps sit behind an arrow at the start of the right side. Clicking it
+  (or Enter/Space) shows them inline, left of the arrow; it folds on the next
+  click or when a hidden icon's menu closes. No arrow when nothing hidden is
+  showing.
+
 ## Audience and voice
 
 - The author first, on their desktop (GNOME 51, Wayland). Public repository
@@ -43,8 +53,11 @@ system.
 
 - **GNOME Settings › Search › app list**: take the drag handle on each row,
   the ⋮ menu with Move up / Move down for the keyboard, and the app icon and
-  name per row. Avoid: the on/off switch per app; hiding icons isn't part of
-  version 1.
+  name per row. Avoid: the on/off switch per app; hiding is a place (the
+  Hidden section), not a switch.
+- **Bartender / Ice (macOS menu bar)**: take hidden icons revealed inline
+  next to an arrow, in the bar itself. Avoid: a separate pop-up of icons
+  (Windows' ^): app menus would open from inside another menu.
 - **Corneta, TabScreen** (the author's extensions): take the native look and
   English text. Avoid: nothing noted.
 
@@ -106,10 +119,37 @@ system.
 - 2026-12-07 — Apps are matched by `StartupWMClass` too: Telegram's tray
   title is its window class, "TelegramDesktop".
 
+- 2026-12-07 — Version 2: both a side per app (Left, Center, Right) and
+  Hidden behind an arrow — the author picked "Both". Center stays though the
+  clock is then no longer centred (GNOME centres the whole center box): the
+  author's call.
+- 2026-12-07 — Hidden icons show inline next to the arrow, not in a pop-up:
+  their menus keep opening from the top bar as usual.
+- 2026-12-07 — The drawer folds on the arrow (click, Enter, Space) or when a
+  hidden icon's menu closes, never on a timer; going from one hidden menu to
+  the next keeps it open. Hidden apps asking for attention get no badge on
+  the arrow: Telegram changes its own icon instead of the SNI status. Both
+  the author's approval of the suggestions.
+- 2026-12-07 — Arrow: `pan-start-symbolic` folded, `pan-end-symbolic` open
+  with the stock `:checked` panel-button look, a toggle button for screen
+  readers ("Show/Hide Hidden Icons") — built like GNOME's Activities button.
+- 2026-12-07 — Preferences: four sections instead of a side dropdown per row,
+  since the order only means something within a side. An empty section shows
+  "Drag an app here" and takes drops. A row dropped from another section lands
+  just above the row it's dropped on.
+- 2026-12-07 — An app gets the side it first shows up on (stored in
+  `places`), so nothing moves after the upgrade. Forget also forgets the
+  side; Undo restores it.
+- 2026-12-07 — AppIndicator shows an icon ~50 ms before it knows the app
+  (found by the headless frame check): such icons wait in the folded drawer,
+  so a hidden app never flashes in the bar at login.
+
 ## Open questions
 
-- Drag and drop and the ⋮ menu aren't covered by the headless screenshots;
-  try them once after logging in.
+- Drag and drop and the ⋮ menu (now with Move to…) aren't covered by the
+  headless screenshots; try them once after logging in.
+- Double-clicking a hidden AppIndicator icon opens the app without a menu,
+  so the drawer stays open until the arrow is clicked. Fold on that too?
 - A hidden indicator (Pamac with no updates, Removable Drives with no drive)
   is listed without "Not running", though nothing shows in the top bar.
 - Publish on extensions.gnome.org?

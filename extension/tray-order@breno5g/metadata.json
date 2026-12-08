@@ -1,7 +1,7 @@
 {
   "uuid": "tray-order@breno5g",
   "name": "Tray Order",
-  "description": "Keeps tray icons in the top bar (from the AppIndicator extension) in the order you set",
+  "description": "Puts tray icons in the top bar (from the AppIndicator extension) in the order and on the side you set, and hides the ones you choose behind an arrow",
   "shell-version": [
     "51"
   ],

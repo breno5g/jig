@@ -5,11 +5,18 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
-import {move} from './order.js';
+import {dropOn, move, split} from './order.js';
 
 const APPINDICATOR = 'appindicatorsupport@rgcjonas.gmail.com';
 const APPINDICATOR_PAGE = 'https://extensions.gnome.org/extension/615/';
 const ACTIVE = 1; // ExtensionState.ACTIVE
+const DESCRIPTION = 'Each section reads left to right, as in the top bar. Drag an app to move it, within a section or to another one.';
+const SECTIONS = [
+    ['left', 'Left', 'Next to Activities.'],
+    ['center', 'Center', 'Next to the clock.'],
+    ['right', 'Right', 'Next to the system menu.'],
+    ['hidden', 'Hidden', 'Behind the arrow in the top bar. Click it to show them.'],
+];
 
 function appIcon(icon) {
     try {
@@ -28,13 +35,30 @@ export default class TrayOrderPreferences extends ExtensionPreferences {
         const page = new Adw.PreferencesPage();
         window.add(page);
 
-        const group = new Adw.PreferencesGroup({
-            title: 'Tray Icons',
-            description: 'Left to right, as in the top bar. Drag a row to move it.',
+        const read = () => settings.get_value('apps').deepUnpack();
+        const readPlaces = () => settings.get_value('places').deepUnpack();
+        let focusId = null;
+        const save = (apps, places, id) => {
+            focusId = id;
+            settings.set_value('places', new GLib.Variant('a{ss}', places));
+            settings.set_value('apps', new GLib.Variant('a(sss)', apps));
+        };
+
+        const sections = SECTIONS.map(([place, title, description]) => {
+            const group = new Adw.PreferencesGroup({title, description});
+            const list = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.NONE, css_classes: ['boxed-list']});
+            // Rows take drops themselves; this catches drops on an empty section.
+            const drop = Gtk.DropTarget.new(GObject.TYPE_STRING, Gdk.DragAction.MOVE);
+            drop.connect('drop', (_target, dragged) => {
+                const apps = read();
+                save(move(apps, dragged, apps.length), {...readPlaces(), [dragged]: place}, dragged);
+                return true;
+            });
+            list.add_controller(drop);
+            group.add(list);
+            page.add(group);
+            return {place, group, list};
         });
-        const list = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.NONE, css_classes: ['boxed-list']});
-        group.add(list);
-        page.add(group);
 
         const empty = new Adw.PreferencesGroup();
         empty.add(new Adw.StatusPage({
@@ -45,27 +69,24 @@ export default class TrayOrderPreferences extends ExtensionPreferences {
         }));
         page.add(empty);
 
-        const read = () => settings.get_value('apps').deepUnpack();
-        let focusId = null;
-        const save = (apps, id) => {
-            focusId = id;
-            settings.set_value('apps', new GLib.Variant('a(sss)', apps));
-        };
-
-        const forget = (apps, index) => {
+        const forget = (apps, places, id) => {
+            const index = apps.findIndex(([knownId]) => knownId === id);
             const gone = apps[index];
-            save(apps.filter((_app, i) => i !== index), null);
+            const {[id]: place, ...rest} = places;
+            save(apps.toSpliced(index, 1), rest, null);
             const toast = new Adw.Toast({title: `${gone[1]} forgotten`, button_label: 'Undo', use_markup: false});
             toast.connect('button-clicked', () => {
                 const now = read();
-                if (!now.some(([id]) => id === gone[0]))
-                    save(now.toSpliced(index, 0, gone), gone[0]);
+                if (!now.some(([knownId]) => knownId === id))
+                    save(now.toSpliced(index, 0, gone), place ? {...readPlaces(), [id]: place} : readPlaces(), id);
             });
             window.add_toast(toast);
         };
 
-        const makeRow = (apps, index, running) => {
-            const [id, name, icon] = apps[index];
+        /** The row for `section[i]`, an app in `place`; `apps` and `places` are everything, as saved. */
+        const makeRow = (apps, places, place, section, i, running) => {
+            const [id, name, icon] = section[i];
+            const indexOf = appId => apps.findIndex(([knownId]) => knownId === appId);
             const row = new Adw.ActionRow({
                 title: name,
                 subtitle: running.has(id) ? '' : 'Not running',
@@ -82,17 +103,30 @@ export default class TrayOrderPreferences extends ExtensionPreferences {
                 a.connect('activate', activate);
                 actions.add_action(a);
             };
-            action('up', index > 0, () => save(move(apps, id, index - 1), id));
-            action('down', index < apps.length - 1, () => save(move(apps, id, index + 1), id));
-            action('forget', true, () => forget(apps, index));
+            action('up', i > 0, () => save(move(apps, id, indexOf(section[i - 1][0])), places, id));
+            action('down', i < section.length - 1, () => save(move(apps, id, indexOf(section[i + 1][0])), places, id));
+            for (const [other] of SECTIONS)
+                action(`to-${other}`, other !== place, () => save(move(apps, id, apps.length), {...places, [id]: other}, id));
+            action('forget', true, () => forget(apps, places, id));
             row.insert_action_group('row', actions);
 
             const menu = new Gio.Menu();
-            menu.append('Move Up', 'row.up');
-            menu.append('Move Down', 'row.down');
+            const within = new Gio.Menu();
+            within.append('Move Up', 'row.up');
+            within.append('Move Down', 'row.down');
+            menu.append_section(null, within);
+            const sides = new Gio.Menu();
+            for (const [other, title] of SECTIONS) {
+                if (other !== place)
+                    sides.append(`Move to ${title}`, `row.to-${other}`);
+            }
+            menu.append_section(null, sides);
             // A running app would come straight back at the end of the list.
-            if (!running.has(id))
-                menu.append('Forget', 'row.forget');
+            if (!running.has(id)) {
+                const forgetSection = new Gio.Menu();
+                forgetSection.append('Forget', 'row.forget');
+                menu.append_section(null, forgetSection);
+            }
             const button = new Gtk.MenuButton({
                 icon_name: 'view-more-symbolic',
                 menu_model: menu,
@@ -113,7 +147,7 @@ export default class TrayOrderPreferences extends ExtensionPreferences {
 
             const drop = Gtk.DropTarget.new(GObject.TYPE_STRING, Gdk.DragAction.MOVE);
             drop.connect('drop', (_target, dragged) => {
-                save(move(apps, dragged, index), dragged);
+                save(...dropOn(apps, places, dragged, id), dragged);
                 return true;
             });
             row.add_controller(drop);
@@ -123,20 +157,43 @@ export default class TrayOrderPreferences extends ExtensionPreferences {
 
         const rebuild = () => {
             const apps = read();
+            const places = readPlaces();
             const running = new Set(settings.get_strv('running'));
-            list.remove_all();
+            const bySection = split(apps, ([id]) => id, apps.map(([id]) => id), places);
             let focus = null;
-            apps.forEach(([id], index) => {
-                const [row, button] = makeRow(apps, index, running);
-                list.append(row);
-                if (id === focusId)
-                    focus = button;
-            });
-            group.visible = apps.length > 0;
-            empty.visible = !group.visible;
+            for (const {place, list} of sections) {
+                list.remove_all();
+                // remove_all() takes the placeholder away too.
+                list.set_placeholder(new Gtk.Label({
+                    label: 'Drag an app here',
+                    margin_top: 18,
+                    margin_bottom: 18,
+                    css_classes: ['dim-label'],
+                }));
+                bySection[place].forEach(([id], i, section) => {
+                    const [row, button] = makeRow(apps, places, place, section, i, running);
+                    list.append(row);
+                    if (id === focusId)
+                        focus = button;
+                });
+            }
+            const any = apps.length > 0;
+            for (const {group} of sections)
+                group.visible = any;
+            empty.visible = !any;
+            page.description = any ? DESCRIPTION : '';
             // Keep keyboard focus on the moved app, so Move Up can be repeated.
             focus?.grab_focus();
             focusId = null;
+        };
+        // One save writes two keys: rebuild once, after both.
+        let rebuildSource = null;
+        const queueRebuild = () => {
+            rebuildSource ??= GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+                rebuildSource = null;
+                rebuild();
+                return GLib.SOURCE_REMOVE;
+            });
         };
 
         const banner = new Adw.Banner();
@@ -176,8 +233,7 @@ export default class TrayOrderPreferences extends ExtensionPreferences {
         });
 
         const signals = [
-            [settings, settings.connect('changed::apps', rebuild)],
-            [settings, settings.connect('changed::running', rebuild)],
+            ...['apps', 'places', 'running'].map(key => [settings, settings.connect(`changed::${key}`, queueRebuild)]),
             [shell, shell.connect('g-signal', (_proxy, _sender, signal, params) => {
                 if (signal === 'ExtensionStateChanged' && params.deepUnpack()[0] === APPINDICATOR)
                     checkAppIndicator();
@@ -186,6 +242,8 @@ export default class TrayOrderPreferences extends ExtensionPreferences {
         window.connect('close-request', () => {
             for (const [object, id] of signals)
                 object.disconnect(id);
+            if (rebuildSource)
+                GLib.source_remove(rebuildSource);
         });
 
         rebuild();

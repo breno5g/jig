@@ -1,10 +1,22 @@
 # Tray Order
 
 Keeps the tray icons in GNOME's top bar (Discord, Steam, Syncthing…) in the
-order you set, instead of whatever order the apps happened to start in.
+order and on the side you set, and hides the ones you rarely use behind an
+arrow, instead of piling them up on the right in whatever order the apps
+happened to start in.
 
 Open the extension's settings and drag an app up or down, or use its ⋮ menu.
-The top bar follows right away. The list reads left to right, as in the top bar.
+The top bar follows right away. Each section reads left to right, as in the
+top bar:
+
+- **Left**, next to Activities; **Center**, next to the clock; **Right**, next
+  to the system menu.
+- **Hidden**, behind an arrow (‹) in the top bar. Click it to show the hidden
+  icons next to it; it folds again when you click it or when you close a
+  hidden icon's menu.
+
+Drag an app into another section, or use ⋮ › Move to…. Every app starts on the
+side it first showed up on, so nothing moves until you move it.
 
 - Works with any app whose tray icon the AppIndicator extension shows, new
   (StatusNotifierItem) or old (X11), and with other extensions' top-bar
@@ -42,9 +54,11 @@ tests/shots.sh               # headless GNOME Shell with fake tray apps
 
 `tests/shots.sh` starts a headless GNOME Shell on its own D-Bus session, with
 its own config and runtime dirs, so it never touches the running session. It
-checks that the top bar follows the set order, that an app keeps its place
-after quitting and restarting, and saves screenshots of every state of the
-settings window in `tests/shots/`.
+checks that the top bar follows the set order and sides, that an app keeps its
+place after quitting and restarting, that the arrow works by click and keyboard,
+that a hidden app never flashes in the bar while starting, and that turning the
+extension off puts every icon back. It saves screenshots of the top bar and of
+every state of the settings window in `tests/shots/`.
 
 ## License
 

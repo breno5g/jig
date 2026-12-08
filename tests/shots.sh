@@ -20,7 +20,7 @@ env DCONF_PROFILE="$tmp/profile" XDG_CONFIG_HOME="$tmp/config" XDG_DATA_HOME="$t
     XDG_CACHE_HOME="$tmp/cache" XDG_STATE_HOME="$tmp/state" XDG_RUNTIME_DIR="$tmp/runtime" \
     XDG_DATA_DIRS="$HOME/.local/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" \
     TRAY_ORDER_ROOT="$root" \
-    timeout 180 dbus-run-session -- gnome-shell --headless --no-x11 --virtual-monitor 1100x760 \
+    timeout 180 dbus-run-session -- gnome-shell --headless --no-x11 --virtual-monitor 1100x1000 \
     --automation-script="$root/tests/shots.js" > "$root/tests/shots/shell.log" 2>&1 || true
 
 grep -E 'SHOTS|JS ERROR|Tray Order|tray-order@' "$root/tests/shots/shell.log" || true
